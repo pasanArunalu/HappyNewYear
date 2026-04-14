@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri Lankan New Year Wishes</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <div class="sun-orbit">
+      <div class="earth-orbit">
+        <div class="earth"></div>
+      </div>
+      <div class="sun"></div>
+    </div>
+    <div class="birds">
+      <span class="bird bird-1"></span>
+      <span class="bird bird-2"></span>
+      <span class="bird bird-3"></span>
+    </div>
+    <header class="hero">
+      <div class="hero-content">
+        <p class="subheading">A warm Sri Lankan celebration</p>
+        <h1>Happy Sri Lankan New Year!</h1>
+        <p class="hero-text">
+          Wishing every heart in Sri Lanka a joyful and prosperous New Year.
+        </p>
+        <div class="badges">
+          <span>🎉 Happy New Year</span>
+          <span>✨ Prosperity</span>
+          <span>❤️ Unity</span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="lantern-card">
+          <span class="lantern">✨</span>
+          <p>New beginnings, blessings, and a peaceful year ahead.</p>
+        </div>
+      </div>
+    </header>
+    <div id="animationLayer" class="animation-layer"></div>
+
+    <section class="celebration-actions">
+      <div class="actions-intro">
+        <h2>Happy New Year!</h2>
+        <p>
+          Press any button below to bring the celebration to life with firecrackers, glowing lamps, and sweet treat bursts.
+        </p>
+      </div>
+      <div class="action-cards">
+        <button class="action-button" data-action="firecracker">Light Firecrackers</button>
+        <button class="action-button" data-action="lightlamp">Light Oil Lamp</button>
+        <button class="action-button" data-action="shareSweet">Share Sweet</button>
+      </div>
+      <div id="actionMessage" class="action-message">Tap a button to celebrate!</div>
+    </section>
+
+    <footer class="site-footer">
+      <p>Happy Sri Lankan New Year — Sri Lanka, 2026</p>
+      <p class="site-credit">by Pasan Arunalu</p>
+    </footer>
+    <div id="toast" class="toast">Happy New Year!</div>
+  </div>
+  <script>
+    const actionMessage = document.getElementById('actionMessage');
+    const toast = document.getElementById('toast');
+    const actionButtons = document.querySelectorAll('.action-button');
+    const animationLayer = document.getElementById('animationLayer');
+    const lanternCard = document.querySelector('.lantern-card');
+
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = new AudioContext();
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function playFirecrackerSound() {
+      const now = audioCtx.currentTime;
+      const noise = audioCtx.createBufferSource();
+      const buffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.25, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.15));
+      }
+      noise.buffer = buffer;
+      const noiseFilter = audioCtx.createBiquadFilter();
+      noiseFilter.type = 'highpass';
+      noiseFilter.frequency.value = 1000;
+      noise.connect(noiseFilter).connect(audioCtx.destination);
+      noise.start(now);
+
+      const tone = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      tone.type = 'square';
+      tone.frequency.setValueAtTime(320, now);
+      tone.frequency.exponentialRampToValueAtTime(70, now + 0.35);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      tone.connect(gain).connect(audioCtx.destination);
+      tone.start(now);
+      tone.stop(now + 0.55);
+      noise.stop(now + 0.26);
+
+      const lowBoom = audioCtx.createOscillator();
+      const lowGain = audioCtx.createGain();
+      const lowFilter = audioCtx.createBiquadFilter();
+      lowFilter.type = 'lowpass';
+      lowFilter.frequency.value = 220;
+      lowBoom.type = 'triangle';
+      lowBoom.frequency.setValueAtTime(120, now);
+      lowBoom.frequency.exponentialRampToValueAtTime(40, now + 0.5);
+      lowGain.gain.setValueAtTime(0.3, now);
+      lowGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+      lowBoom.connect(lowFilter).connect(lowGain).connect(audioCtx.destination);
+      lowBoom.start(now);
+      lowBoom.stop(now + 0.8);
+    }
+
+    function playLampSound() {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(260, now + 0.5);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.2);
+    }
+
+    function playSweetSound() {
+      const now = audioCtx.currentTime;
+      for (let i = 0; i < 3; i++) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        const freq = 880 + i * 120;
+        osc.frequency.setValueAtTime(freq, now + i * 0.05);
+        gain.gain.setValueAtTime(0.08, now + i * 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5 + i * 0.05);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now + i * 0.05);
+        osc.stop(now + 0.6 + i * 0.05);
+      }
+    }
+
+    function cleanupAnimation(element, delay = 1100) {
+      setTimeout(() => {
+        if (element && element.parentNode) element.parentNode.removeChild(element);
+      }, delay);
+    }
+
+    function spawnParticles(count, color, x, y, radius) {
+      for (let i = 0; i < count; i++) {
+        const particle = document.createElement('span');
+        particle.className = 'firework-particle';
+        particle.style.setProperty('--color', color);
+        particle.style.setProperty('--tx', `${(Math.random() - 0.5) * radius}px`);
+        particle.style.setProperty('--ty', `${(Math.random() - 0.5) * radius}px`);
+        particle.style.left = `${x}px`;
+        particle.style.top = `${y}px`;
+        animationLayer.appendChild(particle);
+        cleanupAnimation(particle);
+      }
+    }
+
+    function randomColor() {
+      const colors = ['#ffd523', '#ff6b81', '#58c7ff', '#f9d342', '#8cff9e', '#ff8c00'];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    function randomBurst() {
+      const layerRect = animationLayer.getBoundingClientRect();
+      const x = Math.random() * layerRect.width;
+      const y = Math.random() * layerRect.height;
+      spawnParticles(20, randomColor(), x, y, 180);
+    }
+
+    function launchFirecracker() {
+      const firecracker = document.createElement('span');
+      firecracker.className = 'firecracker-launch';
+      const layerRect = animationLayer.getBoundingClientRect();
+      const startX = layerRect.width * 0.5 - 9;
+      const startY = layerRect.height - 70;
+      firecracker.style.left = `${startX}px`;
+      firecracker.style.top = `${startY}px`;
+      animationLayer.appendChild(firecracker);
+      cleanupAnimation(firecracker, 1000);
+      setTimeout(() => {
+        const x = layerRect.width * (0.2 + 0.6 * Math.random());
+        const y = layerRect.height * (0.2 + 0.35 * Math.random());
+        spawnParticles(42, randomColor(), x, y, 320);
+      }, 540);
+    }
+
+    function spawnSweetDrops(button) {
+      const rect = button.getBoundingClientRect();
+      const layerRect = animationLayer.getBoundingClientRect();
+      const startX = rect.left + rect.width / 2 - layerRect.left;
+      const startY = rect.top + rect.height / 2 - layerRect.top;
+      for (let i = 0; i < 12; i++) {
+        const sweet = document.createElement('span');
+        sweet.className = 'sweet-drop';
+        sweet.style.left = `${startX + (i - 5) * 10}px`;
+        sweet.style.top = `${startY}px`;
+        animationLayer.appendChild(sweet);
+        cleanupAnimation(sweet, 1500);
+      }
+    }
+
+    function triggerLampGlow() {
+      lanternCard.classList.add('glow');
+      setTimeout(() => lanternCard.classList.remove('glow'), 1800);
+    }
+
+    actionButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const action = button.dataset.action;
+        let message = '';
+
+        if (action === 'firecracker') {
+          launchFirecracker();
+          playFirecrackerSound();
+          message = 'Boom! Firecracker sparks brighten the sky.';
+        } else if (action === 'lightlamp') {
+          triggerLampGlow();
+          playLampSound();
+          message = 'The lamp glows with soft golden warmth.';
+        } else if (action === 'shareSweet') {
+          spawnSweetDrops(button);
+          playSweetSound();
+          message = 'Sweet treats float gently through the celebration.';
+        }
+
+        actionMessage.textContent = message;
+        showToast(message);
+      });
+    });
+
+    setInterval(randomBurst, 1400);
+    setTimeout(randomBurst, 600);
+  </script>
+</body>
+</html>
